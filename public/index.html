@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>AI Assistant — Free Mobile Controls & Automation</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#070b14" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="holo-orb" id="statusOrb"></div>
+        <div>
+          <h1>AI Assistant</h1>
+          <span class="badge">FREE • MOBILE & AUTOMATION</span>
+        </div>
+        <button id="closeSidebarBtn" class="mobile-only icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="grid-3">
+        <button id="newChatBtn" class="primary-btn" type="button">+ Chat</button>
+        <button id="openMobileBtn" class="secondary-btn" type="button">📱 Mobile</button>
+        <button id="openAutoBtn" class="secondary-btn" type="button">⚡ Auto</button>
+      </div>
+
+      <button id="openToolsBtn" class="secondary-btn full-width" type="button">🧰 Browse All 60+ Free Tools</button>
+
+      <input type="search" id="sessionSearchInput" placeholder="🔍 Search saved chats..." />
+      <div id="sessionList" class="session-list"></div>
+
+      <div class="divider"></div>
+
+      <div class="control-group">
+        <label for="modelSelect">Free-Tier Model Only</label>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Free • Balanced)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Free • Ultra Fast)</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash (Free • Multimodal)</option>
+          <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite (Free • Lite)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="personaSelect">Persona Mode</label>
+        <select id="personaSelect">
+          <option value="assistant">General Assistant</option>
+          <option value="study">Study & Exam Mode</option>
+          <option value="creator">Creator & Shorts Mode</option>
+          <option value="boss">Boss & Business Mode</option>
+          <option value="coder">Developer & Code Mode</option>
+          <option value="translator">Multilingual Translator</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="themeSelect">UI Theme</label>
+        <select id="themeSelect">
+          <option value="cyber">Holo Cyber Dark</option>
+          <option value="emerald">Matrix Emerald</option>
+          <option value="sunset">Solar Amber</option>
+          <option value="light">Clean Daylight</option>
+        </select>
+      </div>
+
+      <details class="accordion">
+        <summary>⚙️ Voice, Memory & Offline Settings</summary>
+        <div class="accordion-body">
+          <label class="toggle-row">
+            <input type="checkbox" id="offlineModeToggle" />
+            <span>Offline Local Mode (0 API Cost)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="voiceOutputToggle" />
+            <span>Auto-Speak Replies (Free TTS)</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" id="continuousVoiceToggle" />
+            <span>Hands-Free Voice Loop</span>
+          </label>
+          <div class="control-group">
+            <label for="sttLangSelect">Voice Input Language</label>
+            <select id="sttLangSelect">
+              <option value="en-US">English (US)</option>
+              <option value="ne-NP">Nepali (नेपाली)</option>
+              <option value="hi-IN">Hindi (हिन्दी)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="voiceSelect">TTS Voice</label>
+            <select id="voiceSelect"><option value="">System Default</option></select>
+          </div>
+          <div class="slider-row">
+            <label>Speed: <span id="rateVal">1.0</span>x</label>
+            <input type="range" id="rateRange" min="0.6" max="1.8" step="0.1" value="1.0" />
+          </div>
+          <div class="control-group">
+            <label>Saved Memory Facts</label>
+            <textarea id="memoryInput" rows="2" placeholder="Saved facts across chats..."></textarea>
+          </div>
+          <div class="control-group">
+            <label>Custom System Prompt</label>
+            <textarea id="customPromptInput" rows="2" placeholder="Optional rules..."></textarea>
+          </div>
+        </div>
+      </details>
+
+      <div class="grid-3">
+        <button id="exportMdBtn" class="secondary-btn" type="button">.MD</button>
+        <button id="exportJsonBtn" class="secondary-btn" type="button">.JSON</button>
+        <button id="clearChatBtn" class="secondary-btn" type="button">Clear</button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-panel">
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="openSidebarBtn" class="mobile-only icon-btn" type="button">☰</button>
+          <div>
+            <h2 id="activePersonaTitle">General Assistant</h2>
+            <p class="subtitle" id="statusSubtitle">Ready • Natural language mobile commands & automation enabled</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <button id="quickMobileHeaderBtn" class="icon-btn" type="button" title="Mobile Device Controls">📱</button>
+          <button id="quickAutoHeaderBtn" class="icon-btn" type="button" title="Automation Routines">⚡</button>
+          <button id="openNotesBtn" class="icon-btn" type="button" title="Notes & Tasks">📝</button>
+          <button id="focusTimerBtn" class="icon-btn" type="button" title="Pomodoro Timer">⏱️ <span id="timerBadge">25:00</span></button>
+          <button id="stopSpeakBtn" class="icon-btn" type="button" title="Stop TTS">🔇</button>
+        </div>
+      </header>
+
+      <!-- Mobile & Automation Quick Bar -->
+      <div class="quick-chips" id="quickChips">
+        <button type="button" class="chip" data-mobile="flashlight_on">🔦 Torch ON</button>
+        <button type="button" class="chip" data-mobile="flashlight_off">🌑 Torch OFF</button>
+        <button type="button" class="chip" data-mobile="vibrate" data-val="300">📳 Vibrate</button>
+        <button type="button" class="chip" data-client="battery">🔋 Battery</button>
+        <button type="button" class="chip" data-client="wakelock">☀️ Keep Awake</button>
+        <button type="button" class="chip" data-client="location">📍 GPS</button>
+        <button type="button" class="chip" data-prompt="/help">❓ /help</button>
+      </div>
+
+      <section id="chatMessages" class="chat-messages" aria-live="polite">
+        <div class="message assistant">
+          <div class="bubble">
+            Welcome! You can chat with <strong>free-tier Gemini models</strong>, control your phone by typing or speaking natural commands (like <em>"turn on flashlight"</em>, <em>"vibrate phone"</em>, <em>"check battery"</em>, <em>"set brightness to 30"</em>, <em>"open youtube"</em>), or tap <strong>📱 Mobile</strong> and <strong>⚡ Auto</strong> to build automated routines!
+          </div>
+        </div>
+      </section>
+
+      <div id="attachmentBar" class="attachment-bar hidden"></div>
+
+      <form id="chatForm" class="composer">
+        <label class="icon-btn file-label" title="Attach Image, PDF, Audio, or Text">
+          📎
+          <input type="file" id="fileInput" accept="image/*,application/pdf,text/*,audio/*" multiple hidden />
+        </label>
+        <button id="cameraBtn" class="icon-btn" type="button" title="Camera Vision">📷</button>
+        <button id="micBtn" class="icon-btn" type="button" title="Voice Control & Dictation">🎤</button>
+        <textarea
+          id="promptInput"
+          rows="1"
+          placeholder="Say 'turn on flashlight', 'open youtube', '/calc 25*4', or ask AI..."
+        ></textarea>
+        <button id="stopGenBtn" class="secondary-btn hidden" type="button">Stop</button>
+        <button id="sendBtn" class="primary-btn" type="submit">Send</button>
+      </form>
+      <div class="composer-meta">
+        <span id="charCount">0 chars • ~0 tokens</span>
+        <span id="deviceBadge">Mobile Bridge: Checking...</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Device Control Deck Modal -->
+  <div id="mobileModal" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3>📱 Mobile Device Control Deck (Web + Android Termux:API)</h3>
+        <button id="closeMobileBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <p class="subtitle" id="mobileBridgeInfo">Works via Browser Hardware APIs + native Android Termux:API when enabled.</p>
+
+      <div class="control-deck-grid">
+        <button type="button" class="deck-btn" data-mobile="flashlight_on">🔦 Flashlight ON</button>
+        <button type="button" class="deck-btn" data-mobile="flashlight_off">🌑 Flashlight OFF</button>
+        <button type="button" class="deck-btn" data-mobile="vibrate" data-val="400">📳 Vibrate Phone</button>
+        <button type="button" class="deck-btn" data-client="wakelock">☀️ Screen Wake-Lock</button>
+        <button type="button" class="deck-btn" data-client="battery">🔋 Battery Status</button>
+        <button type="button" class="deck-btn" data-mobile="wifi">📶 Wi-Fi Info</button>
+        <button type="button" class="deck-btn" data-client="location">📍 GPS Location</button>
+        <button type="button" class="deck-btn" data-client="share">📤 Android Share Sheet</button>
+        <button type="button" class="deck-btn" data-mobile="clipboard_get">📋 Read Clipboard</button>
+        <button type="button" class="deck-btn" data-mobile="notify" data-val="Reminder from your AI Assistant!">🔔 Push Notification</button>
+        <button type="button" class="deck-btn" data-mobile="open_url" data-val="https://www.youtube.com">▶️ Open YouTube</button>
+        <button type="button" class="deck-btn" data-mobile="open_url" data-val="https://github.com">🐙 Open GitHub</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="slider-row">
+          <label>Android Brightness: <span id="brightVal">128</span>/255</label>
+          <input type="range" id="brightRange" min="0" max="255" value="128" />
+        </div>
+        <div class="slider-row">
+          <label>Android Media Volume: <span id="volVal">7</span>/15</label>
+          <input type="range" id="volRange" min="0" max="15" value="7" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <input type="url" id="quickUrlInput" placeholder="https://example.com or tel:+977..." />
+        <button id="launchAppUrlBtn" class="primary-btn" type="button">🚀 Launch App / URL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Automation & Routines Builder Modal -->
+  <div id="autoModal" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3>⚡ Smart Automation & Routine Engine</h3>
+        <button id="closeAutoBtn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <div class="automation-builder">
+        <input type="text" id="routineNameInput" placeholder="Routine Name (e.g. Study Mode Routine)" />
+        <div class="grid-3">
+          <select id="stepTypeSelect">
+            <option value="mobile">Mobile Action</option>
+            <option value="ai">Free AI Prompt</option>
+          </select>
+          <select id="stepActionSelect">
+            <option value="flashlight_on">Torch ON</option>
+            <option value="flashlight_off">Torch OFF</option>
+            <option value="vibrate">Vibrate (ms)</option>
+            <option value="brightness">Brightness (0-255)</option>
+            <option value="volume">Volume (0-15)</option>
+            <option value="toast">Android Toast</option>
+            <option value="notify">Notification</option>
+            <option value="open_url">Open URL</option>
+          </select>
+          <input type="text" id="stepValueInput" placeholder="Value or AI prompt..." />
+        </div>
+        <div class="grid-2">
+          <button id="addStepBtn" class="secondary-btn" type="button">+ Add Step to Routine</button>
+          <button id="saveRoutineBtn" class="primary-btn" type="button">💾 Save Automation</button>
+        </div>
+        <div id="draftStepsList" class="subtitle">Draft steps: None yet</div>
+      </div>
+
+      <div class="divider"></div>
+      <div id="automationList" class="notes-list"></div>
+
+      <details class="accordion">
+        <summary>🔗 Tasker / MacroDroid / Termux Widget Webhook</summary>
+        <div class="accordion-body">
+          <p class="subtitle">POST JSON to <code>http://localhost:3000/api/webhook/trigger</code> from Tasker, MacroDroid, or Termux shortcuts:</p>
+          <code class="code-box">{"command": "flashlight_on"} or {"automationId": "auto_morning"}</code>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- 60 Features Directory Modal -->
+  <div id="toolsModal" class="modal hidden">
+    <div class="modal-card wide">
+      <div class="modal-header">
+        <h3>🧰 60+ Built-In Free Features & Mobile Tools</h3>
+        <button id="closeToolsBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <input type="search" id="featureFilterInput" placeholder="Filter features..." />
+      <div id="featureCatalog" class="feature-grid"></div>
+    </div>
+  </div>
+
+  <!-- Notes Modal -->
+  <div id="notesModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📝 Free Notes & Task Vault</h3>
+        <button id="closeNotesBtn" class="icon-btn" type="button">✕</button>
+      </div>
+      <div class="grid-2">
+        <input type="text" id="newNoteInput" placeholder="Write a note or task..." />
+        <button id="addNoteBtn" class="primary-btn" type="button">Save Note</button>
+      </div>
+      <div id="notesList" class="notes-list"></div>
+    </div>
+  </div>
+
+  <!-- Camera Modal -->
+  <div id="cameraModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>📷 Camera Vision Capture</h3>
+      <video id="cameraVideo" autoplay playsinline></video>
+      <canvas id="cameraCanvas" hidden></canvas>
+      <div class="modal-actions">
+        <button id="capturePhotoBtn" class="primary-btn" type="button">Snap & Attach</button>
+        <button id="closeCameraBtn" class="secondary-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

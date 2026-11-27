@@ -33,3 +33,10 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Node app
+node_modules/
+.env
+.DS_Store
+data/*.json
+!data/.gitkeep
