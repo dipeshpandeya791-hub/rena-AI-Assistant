@@ -151,8 +151,29 @@
     return d.candidates?.[0]?.content?.parts?.map((p) => p.text).join("") || d.error?.message || "(no reply)";
   }
 
-  // ---------- phone controls (WebView-supported APIs only) ----------
+  // ---------- phone controls ----------
+  const Native = window.Capacitor && window.Capacitor.registerPlugin ? window.Capacitor.registerPlugin("RenaDevice") : null;
+  async function nativeCall(fn) {
+    try { return await fn(); } catch (e) { return { ok: false, error: e.message || String(e) }; }
+  }
+
   async function mobileControl(action, value) {
+    if (Native) {
+      switch (action) {
+        case "flashlight_on":
+        case "flashlight_off":
+          return nativeCall(async () => { await Native.torch({ on: action === "flashlight_on" }); return { ok: true, message: `🔦 Flashlight ${action === "flashlight_on" ? "ON" : "OFF"}` }; });
+        case "brightness":
+          return nativeCall(async () => { const l = Math.min(255, Math.max(0, parseInt(value, 10) || 128)); await Native.brightness({ level: l }); return { ok: true, message: `☀️ Brightness set to ${l}/255 (this app's screen)` }; });
+        case "volume":
+          return nativeCall(async () => { const l = Math.min(15, Math.max(0, parseInt(value, 10) || 7)); await Native.volume({ level: l }); return { ok: true, message: `🔊 Media volume set to ${l}/15` }; });
+        case "wifi":
+          return nativeCall(async () => ({ ok: true, message: "📶 Wi-Fi info", data: await Native.wifi() }));
+        case "toast":
+        case "notify":
+          return nativeCall(async () => { await Native.notify({ text: String(value || "Task complete") }); return { ok: true, message: `🔔 Notification sent: ${value || "Task complete"}` }; });
+      }
+    }
     switch (action) {
       case "vibrate":
         if (navigator.vibrate) { navigator.vibrate(Math.min(5000, Math.max(50, parseInt(value, 10) || 300))); return { ok: true, message: "📳 Vibrated device" }; }

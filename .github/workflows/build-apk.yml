@@ -32,9 +32,12 @@ jobs:
       - name: Add permissions (mic, camera, location, vibrate)
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          for p in CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION VIBRATE; do
+          for p in CAMERA RECORD_AUDIO MODIFY_AUDIO_SETTINGS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION VIBRATE FLASHLIGHT ACCESS_WIFI_STATE ACCESS_NETWORK_STATE POST_NOTIFICATIONS; do
             grep -q "android.permission.$p\"" "$M" || sed -i "s#<application#<uses-permission android:name=\"android.permission.$p\" />\n    <application#" "$M"
           done
+
+      - name: Install native device plugin (flashlight, brightness, volume, wifi, notifications)
+        run: cp native/*.java android/app/src/main/java/com/rena/assistant/
 
       - name: Sync web assets
         run: npx cap sync android
