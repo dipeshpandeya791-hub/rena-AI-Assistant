@@ -1,0 +1,14 @@
+{
+  "name": "rena-legacy-server",
+  "private": true,
+  "version": "4.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

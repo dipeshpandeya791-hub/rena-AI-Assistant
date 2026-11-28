@@ -26,6 +26,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build web app
+        run: npx vite build
+
       - name: Generate Android project
         run: npx cap add android
 
