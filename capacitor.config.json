@@ -1,0 +1,6 @@
+{
+  "appId": "com.rena.assistant",
+  "appName": "Rena AI Assistant",
+  "webDir": "public",
+  "android": { "allowMixedContent": false }
+}
